@@ -4,8 +4,8 @@ const RBJ={ root:[0,440], torso:[0,440], neck:[0,440], head:[0,752], armUL:[-118
 const PALM={R:[16,-9,14],L:[-16,-9,14]};
 function rbTex(src,srgb){ const i=new Image(); const t=new THREE.Texture(i); if(srgb) t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; i.onload=()=>{ t.needsUpdate=true; }; i.src=src; t.ready=i.decode().catch(()=>{}); return t; }
 let rbMat=null;
-function rbMats(){ if(!rbMat){ const map=rbTex(RB.map,1), g=rbTex(RB.glow,1); rbMat=new THREE.MeshStandardMaterial({map,roughness:.42,metalness:.3,emissive:'#7fe6ff',emissiveMap:g,emissiveIntensity:1.6}); rbMat.ready=Promise.all([map.ready,g.ready]);
-  rbMat.onBeforeCompile=s=>{ s.vertexShader='attribute vec2 uvB,uvS; attribute vec3 wt; varying vec2 vB,vS; varying vec3 vW;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvB=uvB; vS=uvS; vW=wt;');
+function rbMats(){ if(!rbMat){ const map=rbTex(RB.map,1), g=rbTex(RB.glow,1); rbMat=new THREE.MeshPhysicalMaterial({map,roughness:.34,metalness:.45,clearcoat:.8,clearcoatRoughness:.14,envMapIntensity:.95,emissive:'#7fe6ff',emissiveMap:g,emissiveIntensity:1.6}); rbMat.ready=Promise.all([map.ready,g.ready]);
+  rbMat.onBeforeCompile=s=>{ skinFx(s); s.vertexShader='attribute vec2 uvB,uvS; attribute vec3 wt; varying vec2 vB,vS; varying vec3 vW;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvB=uvB; vS=uvS; vW=wt;');
     const mix=n=>`(texture2D(${n},vMapUv)*W.x+texture2D(${n},vB)*W.y+texture2D(${n},vS)*W.z)`;
     s.fragmentShader='varying vec2 vB,vS; varying vec3 vW;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec3 W=max(vW,0.); W=W*W*W; W/=(W.x+W.y+W.z); diffuseColor*=${mix('map')};`).replace('#include <emissivemap_fragment>',`totalEmissiveRadiance*=${mix('emissiveMap')}.rgb;`); }; } return rbMat; }
 const rbGeo={};

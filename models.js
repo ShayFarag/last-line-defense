@@ -17,15 +17,15 @@ float fb(vec3 p){ return n3(p)*.55+n3(p*2.3+7.)*.3+n3(p*5.1+3.)*.15; }`;
 // One material for all models: per-vertex colour/metal/rough/glow, plus grime, pores and scratches in the shader.
 function pbr(){
   const m=new THREE.MeshStandardMaterial({vertexColors:true,envMapIntensity:.35}); m.tint={value:new THREE.Vector3()};
-  m.onBeforeCompile=s=>{ s.uniforms.uTint=m.tint;
+  detail(); m.onBeforeCompile=s=>{ FXV(s); s.uniforms.uTint=m.tint;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aMat; varying vec3 vMat; varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMat=aMat; vP=position;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+NOISE)
-      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=.9+.2*fb(vP*4.5);')
-      .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vMat.y,.6,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=0.;')
+      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=.9+.2*fb(vP*4.5); float hd; { vec3 fw=fwidth(vP), fn=abs(cross(dFdx(vP),dFdy(vP))); vec2 q=fn.y>max(fn.x,fn.z)?vP.xz:fn.x>fn.z?vP.zy:vP.xy; float lo=log2(max(max(fw.x,fw.y),fw.z)*512.*.9+1e-6); vec4 t=textureLod(uDet,q*.9,lo); hd=t.a; float worn=smoothstep(.35,.75,t.b); diffuseColor.rgb*=mix(.82,1.06,worn)*(.9+.2*t.a); }')
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vMat.y+(.5-hd)*.35,.1,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vMat.x;')
       // painted gradient: warm and light on top, cool and deep underneath
-      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{ float up=inverseTransformDirection(normal,viewMatrix).y; diffuseColor.rgb*=mix(vec3(.66,.60,.80),vec3(1.14,1.09,.97),smoothstep(-.75,.95,up)); }')
-      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{ float al=max(dot(diffuseColor.rgb,vec3(.333)),.004), li=dot(reflectedLight.directDiffuse,vec3(.333))/al, st=smoothstep(.1,.5,li)*.62+li*.4; reflectedLight.directDiffuse*=mix(1.,st/max(li,.02),.7*(1.-step(li,.0005))); reflectedLight.directSpecular*=.35; }')
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.5); totalEmissiveRadiance+=vColor*vMat.z+uTint*(.25+fr*1.2)+diffuseColor.rgb*vec3(1.,.95,.8)*fr*.22;');
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=bumpBy(hd,normal,.006);\n{ float up=inverseTransformDirection(normal,viewMatrix).y; diffuseColor.rgb*=mix(vec3(.66,.60,.80),vec3(1.14,1.09,.97),smoothstep(-.75,.95,up)); }')
+      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{ float al=max(dot(diffuseColor.rgb,vec3(.333)),.004), li=dot(reflectedLight.directDiffuse,vec3(.333))/al, st=smoothstep(.1,.5,li)*.62+li*.4; reflectedLight.directDiffuse*=mix(1.,st/max(li,.02),.7*(1.-step(li,.0005))); reflectedLight.directSpecular*=mix(.35,1.,vMat.x); reflectedLight.indirectSpecular*=1.+vMat.x*3.; }')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.5); totalEmissiveRadiance+=vColor*vMat.z+uTint*(.25+fr*1.2)+diffuseColor.rgb*(vec3(1.,.95,.8)*fr*.22+lampsOn(inverseTransformDirection(normal,viewMatrix)));');
   };
   m.customProgramCacheKey=()=>'uber'; return m;
 }

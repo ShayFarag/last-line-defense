@@ -1,6 +1,6 @@
 /* ---------- the shield tower: an armoured bunker with four field emitters that hold a thrown shield in the air ---------- */
 let shdMat=null; const shdGeo={};
-function shdMats(){ if(!shdMat){ const map=rbTex(SHD.map,1), g=rbTex(SHD.glow,1); shdMat=new THREE.MeshStandardMaterial({map,roughness:.5,metalness:.15,envMapIntensity:.6,emissive:'#ffffff',emissiveMap:g,emissiveIntensity:1.9}); shdMat.ready=Promise.all([map.ready,g.ready]); } return shdMat; }
+function shdMats(){ if(!shdMat){ const map=rbTex(SHD.map,1), g=rbTex(SHD.glow,1); shdMat=new THREE.MeshStandardMaterial({map,roughness:.36,metalness:.55,envMapIntensity:1,emissive:'#ffffff',emissiveMap:g,emissiveIntensity:1.9}); shdMat.onBeforeCompile=skinFx; shdMat.ready=Promise.all([map.ready,g.ready]); } return shdMat; }
 // u,v run 0..1 over one drawing, v from its top
 const sUV=(n,u,v)=>{ const [a,b,w,h]=SHD.R[n]; return [(a+1.5+clamp(u,0,1)*(w-3))/1024,1-(b+1.5+clamp(v,0,1)*(h-3))/1024]; };
 let shX=null; const sx=()=>shX||(shX={ field:new THREE.MeshBasicMaterial({color:'#2f9dff',transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}), hot:new THREE.MeshBasicMaterial({color:'#58d2ff',transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}), steel:hamRaw('#7d838c',.45,.4), dark:hamRaw('#3b4048',.6,.3), sand:hamRaw('#6f5f45',1,0), cloth:new THREE.MeshStandardMaterial({color:'#25427e',roughness:.9,side:THREE.DoubleSide}), white:hamRaw('#dfe5ea',.8,0), edge:lamp('#5fdcff',1.6) });

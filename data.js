@@ -69,13 +69,13 @@ const ARENAS = [
   { key:'-station', name:'תחנת הרכבת', boss:'loco', note:'שני שערים ושני מסלולים', v:1, hp:1.2, join:19.4, roof:'statB',
     way:[[-.4,1],[4,1],[4,3],[8,3],[8,1],[11,1],[11,5],[13,5],[13,8],[15,8]], way2:[[-.4,9],[2,9],[2,7],[6,7],[6,9],[11,9],[11,5],[13,5],[13,8],[15,8]],
     decor:{ tree:[[0,3],[8,5]], rock:[[6,0],[13,10]] }, roofs:[[2,3],[8,7],[13,3],[9,3]], water:[], block:[[0,5],[1,5],[2,5],[14,1],[15,1]], show:[-5,0], shown:[[2,3],[13,3]],
-    sky:{ bg:'#e6bfa0', hemi:'#ffe2c4', low:'#9a8480', hi:1.15, sun:'#ffc07a', si:3.1, env:'#ecd9c6', rim:.45 },
+    sky:{ bg:'#e6bfa0', hemi:'#ffe2c4', low:'#9a8480', hi:1.05, sun:'#ffb870', si:2.85, env:'#ecd9c6', rim:.45 },
     waves:[ [['blob',10]], [['run',12],['blob',4]], [['blob',10],['tank',4]], [['run',10],['fly',8]], [['blob',10],['run',6],['boss',1]],
       [['tank',8],['blob',12]], [['fly',14],['run',16]], [['tank',12],['fly',8],['blob',8]], [['run',20],['tank',10],['fly',10]], [['tank',8],['blob',14],['fly',8],['boss',1]] ] },
   { key:'-core', name:'ליבת הפלישה', boss:'core', note:'מסלול קצר בלב הרובע ההרוס', v:1, hp:1.1, roof:'coreB', night:1,
     way:[[-.4,2],[5,2],[5,7],[10,7],[10,3],[15,3]],
     decor:{ tree:[[1,6],[13,8]], rock:[[7,0],[3,9]] }, roofs:[[3,4],[7,9],[12,5],[8,1]], water:[], block:[[0,9],[15,6],[12,10]], show:[-3,-1], shown:[[3,4],[12,5]],
-    sky:{ bg:'#2f2b4c', hemi:'#c2c8ff', low:'#75647f', hi:1.3, sun:'#cfd8ff', si:2.2, env:'#9a9ab8', rim:.8 },
+    sky:{ bg:'#2f2b4c', hemi:'#c2c8ff', low:'#75647f', hi:1.18, sun:'#cfd8ff', si:1.95, win:'#c98aff', env:'#9a9ab8', rim:.8 },
     waves:[ [['blob',9]], [['fly',7],['blob',5]], [['tank',6],['blob',5]], [['fly',14]], [['tank',4],['fly',6],['boss',1]],
       [['tank',12],['fly',8]], [['fly',22],['run',6]], [['tank',14],['fly',10]], [['fly',18],['tank',12],['run',8]], [['tank',12],['fly',14],['boss',1]] ] }
 ];
